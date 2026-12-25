@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 // Telegram-бот: присланный email попадает на лист «Задача 2» этой таблицы.
 // Токен хранится только в свойствах скрипта: BOT_TOKEN.
 const SHEET = 'Задача 2';
@@ -7,7 +8,7 @@ const props = () => PropertiesService.getScriptProperties();
 // Запустить один раз после развёртывания веб-приложения (свойство WEBAPP_URL).
 function setup() {
   const secret = Utilities.getUuid();
-  props().setProperties({ SECRET: secret, SHEET_ID: SpreadsheetApp.getActive().getId() });
+  props().setProperties({ SECRET: secret });
   getSheet_();
   const r = api_('setWebhook', {
     url: props().getProperty('WEBAPP_URL') + '?s=' + secret,
@@ -52,7 +53,7 @@ function doPost(e) {
 }
 
 function getSheet_() {
-  const book = SpreadsheetApp.openById(props().getProperty('SHEET_ID'));
+  const book = SpreadsheetApp.getActive();
   let sheet = book.getSheetByName(SHEET);
   if (!sheet) {
     sheet = book.insertSheet(SHEET);
