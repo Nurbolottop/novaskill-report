@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NovaSkill: нужен ли свой отдел продаж</title>
+<meta name="description" content="Интерактивный отчёт: поток заявок, загрузка команды и расчёт штата">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f1;--card:#fff;--ink:#14231e;--soft:#5a6962;--line:#dbe1da;--green:#0b7356;--tint:#dcefe6;--red:#c23b22;--redt:#fbe5df;--blue:#2a62b8;--bluet:#e1eafa;--mute:#b9c5bd}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+section{padding:48px 0 0}
+h1{font-size:clamp(30px,5.4vw,56px);line-height:1.08;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,32px);line-height:1.18;letter-spacing:-.015em;margin:0 0 8px;max-width:26ch;text-wrap:balance}
+p{margin:0 0 12px;max-width:66ch}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.grid{display:grid;gap:16px}
+.two{grid-template-columns:1fr 1fr}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hero{padding-top:40px}
+.brand{font-weight:600;margin-bottom:40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lead{font-size:clamp(17px,2vw,20px);max-width:58ch}
+.cta{background:var(--green);color:#fff;border:0;border-radius:10px;padding:14px 22px;font-weight:600;margin-top:10px}
+.cta:hover{background:#085a43}
+.seg{display:inline-flex;background:#e4e9e3;border-radius:10px;padding:4px;max-width:100%;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:9px 16px;border-radius:7px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #14231e2e;font-weight:600}
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px}
+.kpi{padding:20px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.num{display:block;font-size:clamp(28px,3.6vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.kpi small{display:block;color:var(--soft);font-size:14px;line-height:1.35;margin-top:6px}
+.delta{font-size:14px;font-weight:600;color:var(--green)}
+.row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:7px 0}
+.track{position:relative;height:30px;background:#edf1ec;border-radius:6px}
+.fill{height:100%;border-radius:6px;background:var(--mute);transition:width .35s,background .2s;min-width:3px}
+.val{position:absolute;top:0;line-height:30px;padding:0 9px;font-weight:600;font-size:15px;white-space:nowrap}
+.on .fill{background:var(--green)}
+.on .name{font-weight:600}
+.hotday .fill{background:var(--red)}
+.note{max-width:none;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.speed{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:4px 0 0}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+dl div:last-child{border:0}
+dt{color:var(--soft)}
+dd{margin:0;white-space:nowrap;font-weight:600;text-align:right}
+.sim{display:grid;grid-template-columns:1.1fr .9fr;gap:30px}
+input[type=range]{width:100%;height:34px;accent-color:var(--green);margin:6px 0 0}
+.step{display:flex;align-items:center;gap:14px;margin-top:20px}
+.step button{width:46px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
+.step button:hover{border-color:var(--ink)}
+.step output{font-size:40px;font-weight:700;min-width:58px;text-align:center;line-height:1}
+.status{border-radius:12px;padding:20px;background:var(--tint)}
+.status b{font-size:28px;line-height:1.15;display:block;margin-bottom:6px;color:var(--green)}
+.status.deficit{background:var(--redt)}.status.deficit b{color:var(--red)}
+.status.reserve{background:var(--bluet)}.status.reserve b{color:var(--blue)}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.calc .main{background:var(--green);color:#fff;border-color:var(--green)}
+.calc .main .soft{color:#d5ebe2}
+.calc h3{font-size:16px;margin:0 0 10px;font-weight:600}
+.calc p{margin:10px 0 0;font-size:15px}
+#rec{scroll-margin-top:20px}
+#recBody[hidden]{display:none}
+#recBody{margin-top:16px}
+ol{margin:0;padding-left:22px}
+li{margin:0 0 10px;max-width:62ch}
+li::marker{font-weight:700;color:var(--green)}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:760px){
+main{padding:0 16px 48px}section{padding-top:40px}
+.two,.sim,.calc{grid-template-columns:1fr}
+.kpis{grid-template-columns:1fr 1fr}
+.kpi{padding:16px}.kpi:nth-child(odd){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}
+.row{grid-template-columns:1fr;gap:4px;padding:8px 0}
+.speed{grid-template-columns:1fr;gap:12px}
+.speed>div{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:12px}
+.card{padding:18px}.brand{margin-bottom:28px}
+.seg button{padding:9px 13px}
+.cta{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+
+<section class="hero">
+  <div class="brand"><span>NovaSkill</span><span class="soft small">Июнь–август 2026, вымышленные данные</span></div>
+  <h1>Свой отдел продаж нужен. Подрядчика оставить на запуски</h1>
+  <p class="lead">Для обычного дня достаточно 7 менеджеров в смене. Это 10 человек в штате, а с резервом 12. Дни запуска такая команда не закроет: контактов в них до 4 раз больше.</p>
+  <button class="cta" id="showRec" aria-controls="recBody" aria-expanded="false">Показать рекомендацию</button>
+</section>
+
+<section>
+  <div class="bar-top">
+    <h2>Поток почти удвоился за лето</h2>
+    <div class="seg" id="period" role="group" aria-label="Период">
+      <button data-p="jun">Июнь</button><button data-p="jul">Июль</button><button data-p="aug">Август</button>
+    </div>
+  </div>
+  <div class="kpis" aria-live="polite">
+    <div class="kpi"><span class="num" id="kC"></span><small>новых тёплых контактов в день</small><span class="delta" id="kCd"></span></div>
+    <div class="kpi"><span class="num" id="kH"></span><small>горячих заявок в день</small><span class="delta" id="kHd"></span></div>
+    <div class="kpi"><span class="num" id="kW"></span><small>полезной работы в день*</small></div>
+    <div class="kpi"><span class="num" id="kE"></span><small>контактов приходит с 18:30 до 22:30</small></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <p><b>Новых тёплых контактов в день</b></p>
+    <div id="flow"></div>
+    <p class="note small soft" style="margin-bottom:0">Пик запуска длится около 2 дней. В самый загруженный день пришло 86 горячих заявок, в августе обычно 18.<br>* 48 часов даны для текущего потока, то есть августа. Июнь и июль пересчитаны пропорционально контактам.</p>
+  </div>
+</section>
+
+<section>
+  <div class="bar-top">
+    <h2 id="fT"></h2>
+    <div class="seg" id="funnel" role="group" aria-label="Воронка">
+      <button data-f="warm">Тёплые контакты</button><button data-f="hot">Горячие заявки</button>
+    </div>
+  </div>
+  <div class="card"><div id="fun"></div><p class="note" id="fN" style="margin-bottom:0"></p></div>
+</section>
+
+<section>
+  <h2>Команда занята, но клиент ждёт почти 9 часов</h2>
+  <p class="soft">Часов подрядчику хватает: 9,2 менеджера по 6,2 часа дают 57 часов активности в день при потребности 48. Быстрых ответов всё равно мало, поэтому одного найма недостаточно. Нужно сдвинуть смены к вечеру.</p>
+  <div class="grid two" style="margin-top:18px">
+    <div class="card">
+      <div class="speed">
+        <div><span class="num">8:40</span><span class="small soft">медиана первого касания, часы и минуты</span></div>
+        <div><span class="num">6 %</span><span class="small soft">получают ответ за 15 минут</span></div>
+        <div><span class="num">34 %</span><span class="small soft">получают ответ за 3 рабочих часа</span></div>
+      </div>
+      <p class="note" style="margin-bottom:0">На 65 % входящих сообщений сначала отвечает только автоматика. Человек подключается позже или не подключается.</p>
+    </div>
+    <div class="card"><dl>
+      <div><dt>Менеджеров у подрядчика</dt><dd>12</dd></div>
+      <div><dt>В смене в среднем</dt><dd>9,2</dd></div>
+      <div><dt>Попыток звонка на менеджера</dt><dd>96 в день</dd></div>
+      <div><dt>Сообщений на менеджера</dt><dd>118 в день</dd></div>
+      <div><dt>Телефон, включая гудки</dt><dd>128 мин в день</dd></div>
+      <div><dt>Зафиксированная активность</dt><dd>6,2 ч в день</dd></div>
+    </dl></div>
+  </div>
+</section>
+
+<section>
+  <h2>Проверьте, сколько людей нужно в смене</h2>
+  <p class="soft">Месяц берётся из переключателя выше: сейчас <b id="sP"></b>. Для запуска поток один и тот же в любом месяце.</p>
+  <div class="card sim" style="margin-top:18px">
+    <div>
+      <div class="seg" id="day" role="group" aria-label="Тип дня">
+        <button data-d="base">Обычный день</button><button data-d="launch">Запуск</button><button data-d="peak">Пик</button>
+      </div>
+      <div class="step"><button id="minus" aria-label="Меньше менеджеров">−</button><output id="nO" for="n"></output><button id="plus" aria-label="Больше менеджеров">+</button><label for="n">менеджеров<br>в смене</label></div>
+      <input type="range" id="n" min="3" max="30" step="1" value="7">
+      <dl style="margin-top:14px">
+        <div><dt>Работы в этот день</dt><dd id="oW"></dd></div>
+        <div><dt>Нагрузка на одного</dt><dd id="oL"></dd></div>
+        <div><dt>Контактов на одного</dt><dd id="oC"></dd></div>
+        <div><dt>Штат при графике 5/2</dt><dd id="oS"></dd></div>
+      </dl>
+    </div>
+    <div>
+      <div class="status" id="st" role="status"><b id="stT"></b><span id="stD"></span></div>
+      <p class="note small" id="ev"></p>
+      <p class="small soft" style="margin-bottom:0">Один менеджер даёт 7 полезных часов. Больше 100 % нагрузки: дефицит. От 85 до 100 %: баланс. Меньше 85 %: резерв.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Как получились 10 и 12 человек</h2>
+  <div class="calc">
+    <div class="card"><h3>В смене каждый день</h3><span class="num">7</span><p class="soft">48 часов работы ÷ 7 полезных часов = 6,9, округляем до 7.</p></div>
+    <div class="card main"><h3>Базовый штат, график 5/2</h3><span class="num">10</span><p class="soft">7 человек × 7 дней = 49 смен в неделю. 49 ÷ 5 = 9,8, округляем до 10.</p></div>
+    <div class="card"><h3>Штат с резервом</h3><span class="num">12</span><p class="soft">Ещё 20 % на отпуска, болезни и небольшие всплески. Хватает на 8 человек в смене. Доля 20 % принята нами.</p></div>
+  </div>
+  <p class="small soft" style="margin-top:14px">При 6 сменах в неделю из исходных допущений хватит 9 человек: 49 ÷ 6 = 8,2. Мы считаем по графику 5/2, чтобы расчёт не держался на переработках.</p>
+</section>
+
+<section id="rec">
+  <h2>Итоговое решение</h2>
+  <button class="cta" id="recBtn" aria-controls="recBody" aria-expanded="false">Раскрыть решение</button>
+  <div class="card" id="recBody" hidden tabindex="-1">
+    <p class="lead"><b>Переходить, но поэтапно.</b> Поток вырос с 92 до 176 контактов в день, а быстрый ответ получают только 6 %. Своя команда даст контроль над сменами и скоростью.</p>
+    <ol>
+      <li><b>Нанять 10 менеджеров, затем довести штат до 12.</b> Обычный день закрывают 7 человек в смене.</li>
+      <li><b>Сдвинуть смены к вечеру.</b> С 18:30 до 22:30 приходит 64 % контактов. Чтобы отвечать сразу, в эти часы нужны 8 человек одновременно.</li>
+      <li><b>Сначала отдать своей команде горячие заявки.</b> Полностью оплачивают 43 из 100, среди тёплых контактов только 7 из 100.</li>
+      <li><b>Оставить подрядчика на запуски.</b> В средний день запуска нужны 17 человек, в пик 27. Держать их в штате ради двух дней невыгодно.</li>
+    </ol>
+    <p class="note" style="margin-bottom:0"><b>Что проверить до расторжения договора:</b> стоимость. В данных нет зарплат, цены подрядчика и среднего чека, поэтому отчёт отвечает на вопрос о нагрузке и скорости, но не об экономии.</p>
+  </div>
+</section>
+
+<footer class="small soft">Тестовое задание. Компания и цифры вымышлены. Нагрузка в дни запуска оценена пропорционально числу контактов.</footer>
+</main>
+
+<script>
+const P={jun:{n:'июнь',c:92,h:9},jul:{n:'июль',c:127,h:14},aug:{n:'август',c:176,h:18}};
+const D={launch:420,peak:690}, HOURS=48, BASE=176, USEFUL=7, EVE=.64, EVE_H=4;
+const F={
+ warm:{t:'Тёплые контакты теряются после диалога',v:[64,18,7],n:'Диалог начали 64 из 100, оформили заказ или внесли деньги только 18. На этом шаге потерь больше всего.'},
+ hot:{t:'Горячая заявка оплачивается в 6 раз чаще',v:[82,61,43],n:'До полной оплаты доходят 43 из 100, у тёплых контактов 7. Почти каждую пятую горячую заявку теряют ещё до диалога, поэтому отвечать на них нужно первыми.'}};
+const S={p:'aug',f:'warm',d:'base',n:7};
+const $=i=>document.getElementById(i);
+const f1=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:1});
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m==1&&h!=11?a:m>1&&m<5&&(h<12||h>14)?b:c};
+function bar(name,v,max,cls,suffix=''){
+  const w=v/max*100, inside=w>82;
+  return `<div class="row ${cls}"><span class="name">${name}</span><div class="track"><div class="fill" style="width:${w}%"></div><span class="val" style="${inside?`right:${100-w}%;color:${cls?'#fff':'inherit'}`:`left:${w}%`}">${v}${suffix}</span></div></div>`;
+}
+function calc(p,d,n){
+  const c=d==='base'?P[p].c:D[d], work=HOURS*c/BASE, load=work/(n*USEFUL);
+  return {c,work,load,per:work/n,need:Math.ceil(work/USEFUL-1e-9),staff:Math.ceil(n*7/5-1e-9),status:load>1?'deficit':load>=.85?'balance':'reserve',eve:n*EVE_H/(work*EVE)};
+}
+function render(){
+  const p=P[S.p], j=P.jun;
+  for(const [id,k] of [['period','p'],['funnel','f'],['day','d']])
+    for(const b of $(id).children) b.setAttribute('aria-pressed',Object.values(b.dataset)[0]===S[k]);
+  $('kC').textContent=p.c; $('kH').textContent=p.h;
+  $('kW').textContent=f1(HOURS*p.c/BASE)+' ч'; $('kE').textContent='64 %';
+  const g=(a,b)=>a===b?'точка отсчёта':`+${Math.round((a/b-1)*100)} % к июню`;
+  $('kCd').textContent=g(p.c,j.c); $('kHd').textContent=g(p.h,j.h);
+  $('flow').innerHTML=Object.entries(P).map(([k,v])=>bar(v.n[0].toUpperCase()+v.n.slice(1),v.c,690,k===S.p?'on':'')).join('')+bar('Запуск, в среднем',420,690,'hotday')+bar('Запуск, максимум',690,690,'hotday');
+  const f=F[S.f]; $('fT').textContent=f.t; $('fN').textContent=f.n;
+  $('fun').innerHTML=bar(S.f==='warm'?'Тёплые контакты':'Горячие заявки',100,100,'')+['Начали диалог','Заказ или деньги','Оплатили за 14 дней'].map((x,i)=>bar(x,f.v[i],100,'on')).join('');
+  const r=calc(S.p,S.d,S.n), pc=Math.round(r.load*100);
+  $('sP').textContent=p.n; $('n').value=S.n; $('nO').textContent=S.n;
+  $('oW').textContent=f1(r.work)+' ч'; $('oL').textContent=`${f1(r.per)} ч, ${pc} %`;
+  $('oC').textContent=f1(r.c/S.n); $('oS').textContent=`${r.staff} ${plural(r.staff,'человек','человека','человек')}`;
+  $('st').className='status '+r.status;
+  $('stT').textContent={deficit:'Дефицит',balance:'Баланс',reserve:'Резерв'}[r.status];
+  const m=r.need-S.n;
+  $('stD').textContent=r.status==='deficit'?`Не хватает ${m} ${plural(m,'менеджера','менеджеров','менеджеров')}: для этого дня нужно ${r.need}.`:r.status==='balance'?'Команда справляется, свободного времени почти нет.':`Команда справляется с запасом. Минимум для этого дня: ${r.need}.`;
+  $('ev').innerHTML=r.eve>=1?`<b>Вечером:</b> если вся смена работает с 18:30 до 22:30, она успевает обработать весь вечерний поток.`:`<b>Вечером:</b> даже если вся смена работает с 18:30 до 22:30, она успевает обработать ${Math.floor(r.eve*100)} % вечернего потока. Остальные ждут.`;
+}
+function on(id,k){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){S[k]=Object.values(b.dataset)[0];render()}})}
+on('period','p');on('funnel','f');on('day','d');
+const setN=v=>{S.n=Math.min(30,Math.max(3,+v));render()};
+$('n').addEventListener('input',e=>setN(e.target.value));
+$('minus').onclick=()=>setN(S.n-1); $('plus').onclick=()=>setN(S.n+1);
+function rec(open){$('recBody').hidden=!open;for(const b of [$('recBtn'),$('showRec')])b.setAttribute('aria-expanded',open);$('recBtn').textContent=open?'Свернуть решение':'Раскрыть решение'}
+$('showRec').onclick=()=>{rec(true);$('rec').scrollIntoView();$('recBody').focus({preventScroll:true})};
+$('recBtn').onclick=()=>rec($('recBody').hidden);
+render();
+</script>
+</body>
+</html>
